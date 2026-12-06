@@ -663,11 +663,11 @@ export function Class10TrigAppRiverWidget({ visual, onInteract }) {
     >
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto select-none">
         <Sky />
-        <rect x="0" y={WY} width={L0} height={H - WY} fill="#14532d" opacity="0.7" />
-        <rect x={rx} y={WY} width={W - rx} height={H - WY} fill="#14532d" opacity="0.7" />
-        <rect x={L0} y={WY} width={rx - L0} height={H - WY} fill="#0c4a6e" opacity="0.8" />
+        <rect x="0" y={WY} width={Math.max(0, L0)} height={H - WY} fill="#14532d" opacity="0.7" />
+        <rect x={rx} y={WY} width={Math.max(0, W - rx)} height={H - WY} fill="#14532d" opacity="0.7" />
+        <rect x={L0} y={WY} width={Math.max(0, rx - L0)} height={H - WY} fill="#0c4a6e" opacity="0.8" />
         {/* bridge deck through P */}
-        <rect x={L0 - 40} y={py - 2} width={rx - L0 + 80} height="8" fill="#57534e" />
+        <rect x={L0 - 40} y={py - 2} width={Math.max(0, rx - L0 + 80)} height="8" fill="#57534e" />
         <rect x={fx - 6} y={py + 6} width="12" height={Math.max(0, WY - py - 6)} fill="#44403c" opacity="0.6" />
         <Person x={fx} y={py - 2} h={22} color={SKY} />
         <Dot x={fx} y={py} color={AMBER} r={5} label="P" dx={8} dy={-8} />
