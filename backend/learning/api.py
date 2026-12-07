@@ -76,7 +76,10 @@ def get_topic_config(topic_id: str, db: Session = Depends(get_db)):
     topic = db.query(LearningTopic).filter_by(id=topic_id).first()
     if not topic:
         raise HTTPException(status_code=404, detail="Topic not found")
-    return {"status": "success", "config": topic.lesson_config_json, "name": topic.name}
+    subject = db.query(LearningSubject).filter_by(id=topic.subject_id).first()
+    klass = db.query(LearningClass).filter_by(id=subject.class_id).first() if subject else None
+    return {"status": "success", "config": topic.lesson_config_json, "name": topic.name,
+            "level": klass.level if klass else None}
 
 @learning_api_router.get("/progress/{login_id}")
 def get_progress(login_id: str, db: Session = Depends(get_db)):

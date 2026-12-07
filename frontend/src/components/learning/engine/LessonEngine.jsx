@@ -5,6 +5,7 @@ import { MiniChallenge } from './MiniChallenge';
 import { StoryPlayer } from './StoryPlayer';
 import { StageFullscreenContext, Stage3DContext } from './storyKit';
 import confetti from 'canvas-confetti';
+import KidLessonEngine from './KidLessonEngine';
 
 const readStore = (key, fallback) => {
   try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; }
@@ -212,9 +213,11 @@ function InfoPanel({ part, scene, interactionDone, teacherMode }) {
   );
 }
 
-function LessonEngine({ topicId, user, startAtQuiz, onBack }) {
+// Classes 1–5 get game mode (KidLessonEngine); older classes get this reading-and-story layout.
+function LessonEngine({ topicId, user, startAtQuiz, onBack, preview = false }) {
   const [config, setConfig] = useState(null);
   const [topicName, setTopicName] = useState('');
+  const [classLevel, setClassLevel] = useState(null);
   const [loading, setLoading] = useState(true);
   const [currentPartIdx, setCurrentPartIdx] = useState(0);
   const [reached, setReached] = useState(0);
@@ -271,6 +274,7 @@ function LessonEngine({ topicId, user, startAtQuiz, onBack }) {
           }
           setConfig(parsedConfig);
           setTopicName(data.name || '');
+          setClassLevel(data.level ?? null);
           const saved = Number(readStore(`learning_reached_${topicId}`, '0')) || 0;
           setReached(parsedConfig?.parts ? Math.min(saved, parsedConfig.parts.length - 1) : 0);
 
@@ -373,6 +377,10 @@ function LessonEngine({ topicId, user, startAtQuiz, onBack }) {
         <button onClick={onBack} className="mt-4 px-4 py-2 bg-white text-black rounded-lg">Go Back</button>
       </div>
     );
+  }
+
+  if (classLevel !== null && classLevel <= 5) {
+    return <KidLessonEngine config={config} topicName={topicName} topicId={topicId} onBack={onBack} updateProgress={updateProgress} preview={preview} />;
   }
 
   const parts = config.parts;

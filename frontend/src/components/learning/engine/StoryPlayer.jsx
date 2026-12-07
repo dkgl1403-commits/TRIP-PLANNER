@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Avatar, CHARACTER, KID_FONT, playSfx } from './kidKit';
 
 // Plays a lesson part as a sequence of narrated scenes. Each scene is a short conversation:
 // `lines: [{ who, say, sayHi }]` spoken one after another, each character in their own voice
@@ -26,7 +27,9 @@ const ttsUrl = (line, language, narrator) => {
 // `controlRef` (optional) receives { togglePlay, goTo, sceneIdx, playing } so the lesson screen can drive the
 // player from the keyboard. Swiping left/right on the player changes scene on touch screens.
 // `autoStart` keeps the story playing when the player is moved (e.g. into fullscreen) and so mounts again.
-export function StoryPlayer({ scenes, sceneIdx, onSceneChange, language = 'en', narrator = 'female', interactionDone, controlRef, autoStart = false }) {
+// `variant="kid"` renders the game-mode speech bubble with the talking character; `onFinished` fires when the
+// last scene has been told (game mode then shows the level-complete screen).
+export function StoryPlayer({ scenes, sceneIdx, onSceneChange, language = 'en', narrator = 'female', interactionDone, controlRef, autoStart = false, variant, onFinished }) {
   const [playing, setPlaying] = useState(autoStart);
   // The line position belongs to a scene, so switching scenes always starts from its first line
   const [linePos, setLinePos] = useState({ scene: sceneIdx, line: 0 });
@@ -111,6 +114,10 @@ export function StoryPlayer({ scenes, sceneIdx, onSceneChange, language = 'en', 
 
   useEffect(() => () => stopAudio(), []);
   useEffect(() => { setExpanded(false); }, [sceneIdx]);
+  useEffect(() => {
+    if (status === 'done') onFinished?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status]);
 
   const togglePlay = () => {
     if (playing) {
@@ -143,6 +150,49 @@ export function StoryPlayer({ scenes, sceneIdx, onSceneChange, language = 'en', 
   };
 
   if (!scene) return null;
+
+  if (variant === 'kid') {
+    const line = lines[Math.min(lineIdx, lines.length - 1)];
+    const who = line.who && CHARACTER[line.who] ? line.who : 'Narrator';
+    const c = CHARACTER[who];
+    const speaking = playing && status === 'speaking';
+    return (
+      <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="w-full" style={{ fontFamily: KID_FONT }}>
+        <div className="relative flex items-start gap-3 rounded-[26px] bg-white px-3 py-2.5 shadow-[0_8px_0_rgba(30,27,75,0.18)] border-4" style={{ borderColor: c.colour }}>
+          <div className={`shrink-0 -mt-6 rounded-full bg-white p-0.5 shadow-lg ${speaking ? 'animate-bounce' : ''}`} style={{ animationDuration: '1.2s' }}>
+            <Avatar who={who} size={60} talking={speaking} />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-extrabold" style={{ color: c.colour }}>{c.name}</span>
+              {lines.length > 1 && <span className="text-[11px] font-bold text-slate-400">{Math.min(lineIdx, lines.length - 1) + 1}/{lines.length}</span>}
+              {status === 'waiting' && <span className="ml-auto px-2 py-0.5 rounded-full bg-yellow-300 text-indigo-950 text-xs font-extrabold animate-pulse">Your turn!</span>}
+            </div>
+            <p className="text-[17px] leading-snug font-bold text-indigo-950">{lineText(line, language)}</p>
+          </div>
+        </div>
+        <div className="mt-3 flex items-center gap-3">
+          <button onClick={() => { playSfx('tap'); goTo(sceneIdx - 1); }} disabled={sceneIdx === 0} title="Previous scene" className="w-12 h-12 shrink-0 rounded-2xl bg-white/90 text-indigo-900 shadow-[0_5px_0_rgba(30,27,75,0.2)] active:translate-y-1 disabled:opacity-40 flex items-center justify-center">
+            <span className="material-symbols-outlined text-3xl">skip_previous</span>
+          </button>
+          <button onClick={() => { playSfx('pop'); togglePlay(); }} title={playing ? 'Pause story' : 'Play story'} className={`w-16 h-16 shrink-0 rounded-full flex items-center justify-center shadow-[0_6px_0_rgba(30,27,75,0.25)] active:translate-y-1 ${playing ? 'bg-pink-500 text-white' : 'bg-yellow-400 text-indigo-950 animate-pulse'}`}>
+            {status === 'loading' && playing
+              ? <div className="w-7 h-7 border-4 border-white border-t-transparent rounded-full animate-spin" />
+              : <span className="material-symbols-outlined text-5xl">{playing ? 'pause' : (status === 'done' ? 'replay' : 'play_arrow')}</span>}
+          </button>
+          <button onClick={() => { playSfx('tap'); goTo(sceneIdx + 1); }} disabled={isLast} title="Next scene" className="w-12 h-12 shrink-0 rounded-2xl bg-white/90 text-indigo-900 shadow-[0_5px_0_rgba(30,27,75,0.2)] active:translate-y-1 disabled:opacity-40 flex items-center justify-center">
+            <span className="material-symbols-outlined text-3xl">skip_next</span>
+          </button>
+          <div className="flex-1 flex items-center gap-1.5 min-w-0" aria-label="Scenes">
+            {scenes.map((s, i) => (
+              <button key={i} onClick={() => goTo(i)} title={`Scene ${i + 1}`}
+                className={`h-3 flex-1 rounded-full transition-all ${i < sceneIdx ? 'bg-green-400' : i === sceneIdx ? 'bg-yellow-300 scale-y-125' : 'bg-white/50'}`} />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // On phones only the line being spoken is shown (tap to see the whole conversation), to leave room for the picture
   const shownIdx = Math.min(lineIdx, lines.length - 1);

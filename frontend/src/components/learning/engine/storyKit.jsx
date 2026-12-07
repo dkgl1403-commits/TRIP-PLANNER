@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, createContext, useContext } from 'react';
+import { useKidMode, KID_FONT } from './kidKit';
 
 // ─── Shared building blocks for scene-driven story widgets ───
 // A story widget receives `visual` (the current scene's visual state from the lesson config)
@@ -176,13 +177,15 @@ function useStageTilt(enabled) {
 
 // Standard frame for every story widget: title strip, fullscreen toggle, stage, optional footer
 export function StoryStage({ eyebrow, title, children, footer, accent = 'text-amber-400' }) {
+  const kid = useKidMode();
   const host = useContext(StageFullscreenContext);
   const { enabled: tiltOn } = useContext(Stage3DContext);
   const [localFullscreen, setLocalFullscreen] = useState(false);
   const isFullscreen = host ? host.fullscreen : localFullscreen;
   const setIsFullscreen = host ? () => host.toggle() : setLocalFullscreen;
   const selfFixed = isFullscreen && !host;
-  const tilt = useStageTilt(tiltOn);
+  const tilt = useStageTilt(tiltOn && !kid);
+  if (kid) return <KidStage title={title} footer={footer}>{children}</KidStage>;
   return (
     <div className={`w-full flex flex-col p-2.5 sm:p-4 md:p-5 bg-slate-900 text-slate-100 font-sans border border-slate-800 ${selfFixed ? 'fixed inset-0 z-[200] rounded-none h-screen w-screen pb-24 overflow-y-auto' : 'rounded-2xl shadow-2xl'}`}>
       <div className="flex justify-between items-center mb-2 pb-2 sm:mb-3 sm:pb-3 border-b border-slate-800 gap-3">
@@ -205,6 +208,17 @@ export function StoryStage({ eyebrow, title, children, footer, accent = 'text-am
         <div aria-hidden className="pointer-events-none absolute inset-0 transition-opacity duration-300" style={tilt.glare} />
       </div>
       {footer && <div className="mt-2 sm:mt-3">{footer}</div>}
+    </div>
+  );
+}
+
+// Game-mode frame: a bright card with a ribbon title; the game screen is already fullscreen
+function KidStage({ title, children, footer }) {
+  return (
+    <div className="w-full flex flex-col rounded-[28px] bg-white/95 border-4 border-white shadow-[0_10px_0_rgba(30,27,75,0.18)] p-2 sm:p-3" style={{ fontFamily: KID_FONT }}>
+      {title && <h3 className="text-center text-lg sm:text-xl font-extrabold text-indigo-950 leading-tight px-2 pb-1 truncate">{title}</h3>}
+      <div className="relative rounded-[22px] overflow-hidden bg-gradient-to-b from-sky-100 to-amber-50">{children}</div>
+      {footer && <div className="mt-2 px-1 kid-footer">{footer}</div>}
     </div>
   );
 }

@@ -8,6 +8,6 @@ const topicId = new URLSearchParams(window.location.search).get('topic');
 
 createRoot(document.getElementById('root')).render(
   topicId
-    ? <LessonEngine topicId={topicId} user={null} onBack={() => {}} />
+    ? <LessonEngine topicId={topicId} user={null} onBack={() => {}} preview={new URLSearchParams(window.location.search).get('map') !== '1'} />
     : <p style={{ color: 'white', padding: 24 }}>Add ?topic=&lt;topic id&gt; to the URL.</p>
 );
