@@ -158,6 +158,7 @@ export function StoryPlayer({ scenes, sceneIdx, onSceneChange, language = 'en', 
     const speaking = playing && status === 'speaking';
     return (
       <div onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} className="w-full" style={{ fontFamily: KID_FONT }}>
+        <style>{'@keyframes kidPing { 0%,100% { box-shadow: 0 6px 0 rgba(30,27,75,0.25), 0 0 0 0 rgba(250,204,21,0.7) } 50% { box-shadow: 0 6px 0 rgba(30,27,75,0.25), 0 0 0 12px rgba(250,204,21,0) } } .kid-ping { animation: kidPing 1.6s ease-out infinite }'}</style>
         <div className="relative flex items-start gap-3 rounded-[26px] bg-white px-3 py-2.5 shadow-[0_8px_0_rgba(30,27,75,0.18)] border-4" style={{ borderColor: c.colour }}>
           <div className={`shrink-0 -mt-6 rounded-full bg-white p-0.5 shadow-lg ${speaking ? 'animate-bounce' : ''}`} style={{ animationDuration: '1.2s' }}>
             <Avatar who={who} size={60} talking={speaking} />
@@ -175,7 +176,7 @@ export function StoryPlayer({ scenes, sceneIdx, onSceneChange, language = 'en', 
           <button onClick={() => { playSfx('tap'); goTo(sceneIdx - 1); }} disabled={sceneIdx === 0} title="Previous scene" className="w-12 h-12 shrink-0 rounded-2xl bg-white/90 text-indigo-900 shadow-[0_5px_0_rgba(30,27,75,0.2)] active:translate-y-1 disabled:opacity-40 flex items-center justify-center">
             <span className="material-symbols-outlined text-3xl">skip_previous</span>
           </button>
-          <button onClick={() => { playSfx('pop'); togglePlay(); }} title={playing ? 'Pause story' : 'Play story'} className={`w-16 h-16 shrink-0 rounded-full flex items-center justify-center shadow-[0_6px_0_rgba(30,27,75,0.25)] active:translate-y-1 ${playing ? 'bg-pink-500 text-white' : 'bg-yellow-400 text-indigo-950 animate-pulse'}`}>
+          <button onClick={() => { playSfx('pop'); togglePlay(); }} title={playing ? 'Pause story' : 'Play story'} className={`w-16 h-16 shrink-0 rounded-full flex items-center justify-center shadow-[0_6px_0_rgba(30,27,75,0.25)] active:translate-y-1 ${playing ? 'bg-pink-500 text-white' : 'bg-yellow-400 text-indigo-950 ring-4 ring-white/80 kid-ping'}`}>
             {status === 'loading' && playing
               ? <div className="w-7 h-7 border-4 border-white border-t-transparent rounded-full animate-spin" />
               : <span className="material-symbols-outlined text-5xl">{playing ? 'pause' : (status === 'done' ? 'replay' : 'play_arrow')}</span>}
