@@ -30,6 +30,7 @@ from seed_class9_probability import seed_class9_probability
 from seed_class10_probability import seed_class10_probability
 from seed_class6_structure import seed_class6_structure, seed_class6_chapters, CLASS6_MATH_CHAPTERS
 from seed_class10_structure import seed_class10_chapters
+from seed_class4_structure import seed_class4_chapters
 from seed_class7_perimeter_area import seed_class7_perimeter_area
 from seed_class9_circles import seed_class9_circles
 from seed_class10_circles import seed_class10_circles
@@ -832,6 +833,7 @@ if __name__ == "__main__":
     seed_trade_lifecycle()
     seed_class9_probability()
     seed_class10_probability()
+    seed_class4_chapters()
     seed_class6_chapters()
     seed_class7_perimeter_area()
     seed_class9_circles()
